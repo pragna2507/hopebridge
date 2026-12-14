@@ -1,0 +1,16 @@
+{% extends "auth_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Verify OTP - HopeBridge{% endblock %}
+{% block auth_body %}
+<h1>Enter OTP</h1>
+<p class="sub">We sent a 6-digit OTP to <b>{{ email }}</b>. It is valid for 10 minutes.</p>
+<form class="auth-form" method="POST" action="{{ url_for('verify_otp') }}">
+  <div class="field">
+    <label for="otp">OTP</label>
+    <input type="text" name="otp" id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" required>
+  </div>
+  <button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP</button>
+</form>
+<p class="auth-foot">Did not get it? <a href="{{ url_for('resend_otp') }}">Resend OTP</a></p>
+<p class="auth-foot"><a href="{{ url_for('login') }}">Back to login</a></p>
+{% endblock %}

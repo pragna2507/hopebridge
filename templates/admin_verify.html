@@ -1,0 +1,45 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Manage Donations{% endblock %}
+{% block nav_active %}review{% endblock %}
+{% block page_title %}Pending Donations{% endblock %}
+{% block page_sub %}{{ donations|length }} waiting for a decision{% endblock %}
+
+{% block page_body %}
+{% if donations %}
+<ul class="review stagger">
+  {% for d in donations %}
+  <li>
+    <div class="review-media"><img src="{{ url_for('static', filename='uploads/' + d[5]) }}" alt="{{ d[1] }}" loading="lazy"></div>
+    <div>
+      <h2 class="review-title">{{ d[1] }}</h2>
+      <p class="review-by">donated by {{ d[7] }}</p>
+      <dl class="dl">
+        <dt>Category</dt><dd>{{ d[2] }}</dd>
+        <dt>Condition</dt><dd><span class="badge {{ 'badge-good' if d[3] == 'Good' else ('badge-damaged' if d[3] == 'Damaged' else 'badge-no') }}">{{ d[3] }}</span></dd>
+        <dt>Description</dt><dd>{{ d[4] }}</dd>
+        <dt>Pickup Address</dt><dd>{{ d[6] }}</dd>
+      </dl>
+    </div>
+    <div class="review-actions">
+      <a href="{{ url_for('admin_accept', eq_id=d[0]) }}" class="btn btn-primary">{{ icon('check', 17) }} Accept</a>
+      <form method="POST" action="{{ url_for('admin_reject', eq_id=d[0]) }}">
+        <div class="field">
+          <label class="sr-only" for="reason-{{ d[0] }}">Rejection reason</label>
+          <input type="text" name="reason" id="reason-{{ d[0] }}" placeholder="Rejection reason" required>
+        </div>
+        <button type="submit" class="btn btn-danger-quiet">{{ icon('x', 17) }} Reject</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No pending donations right now.</h3>
+  <p>New donor submissions will appear here for review.</p>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">{{ icon('arrow-left', 16) }} Operations</a>
+</div>
+{% endif %}
+{% endblock %}

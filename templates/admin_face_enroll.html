@@ -1,0 +1,125 @@
+{% extends "auth_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Set Up Face ID - HopeBridge{% endblock %}
+{% block body_class %}theme-admin{% endblock %}
+{% block pitch_title %}Secure your admin account with Face ID.{% endblock %}
+{% block pitch_text %}We capture {{ num_angles }} angles once. After that, signing in only needs your password and a quick look at the camera.{% endblock %}
+{% block panel_class %} wide{% endblock %}
+{% block auth_body %}
+<h1>Set up Face ID</h1>
+<p class="sub">We'll capture {{ num_angles }} angles of your face, one every {{ capture_interval }} seconds. Move naturally between captures &mdash; you don't need to hold still the whole time.</p>
+
+<div class="scan" id="scanBox">
+  <video id="video" autoplay playsinline muted width="320" height="240"></video>
+  <canvas id="canvas" width="320" height="240" hidden></canvas>
+  <i class="scan-c tl"></i><i class="scan-c tr"></i><i class="scan-c bl"></i><i class="scan-c br"></i>
+</div>
+
+<div id="angleBox" class="angle">
+  <b id="angleCount">Angle 1 of {{ num_angles }}</b>
+  <span id="angleLabel">{{ first_angle_label }}</span>
+</div>
+<div class="prog" id="angleProg" aria-hidden="true"></div>
+
+<div id="statusMsg" class="scan-status" role="status"></div>
+<div id="countdownMsg" class="scan-count"></div>
+
+<button id="captureBtn" class="btn btn-primary btn-lg btn-block" type="button" style="margin-top:16px;">{{ icon('scan', 18) }} Capture this angle</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const NUM_ANGLES = {{ num_angles|tojson }};
+const CAPTURE_INTERVAL = {{ capture_interval|tojson }};
+
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const captureBtn = document.getElementById('captureBtn');
+const angleCount = document.getElementById('angleCount');
+const angleLabel = document.getElementById('angleLabel');
+const statusEl = document.getElementById('statusMsg');
+const countdownEl = document.getElementById('countdownMsg');
+const scanBox = document.getElementById('scanBox');
+const progEl = document.getElementById('angleProg');
+
+for (let i = 0; i < NUM_ANGLES; i++) progEl.appendChild(document.createElement('i'));
+function paintProgress(doneCount) {
+  Array.from(progEl.children).forEach((seg, i) => {
+    seg.className = i < doneCount ? 'is-done' : (i === doneCount ? 'is-now' : '');
+  });
+}
+paintProgress(0);
+
+function say(text, tone) {
+  statusEl.textContent = text;
+  statusEl.className = 'scan-status' + (tone ? ' is-' + tone : '');
+}
+
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => { video.srcObject = stream; })
+  .catch(() => { say('Could not access the webcam. Please allow camera permission.', 'bad'); });
+
+function grabFrame() {
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.9);
+}
+
+function startCountdown(seconds) {
+  captureBtn.disabled = true;
+  let remaining = seconds;
+  countdownEl.textContent = `Next angle in ${remaining}s... move naturally.`;
+  const timer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(timer);
+      countdownEl.textContent = '';
+      captureBtn.disabled = false;
+    } else {
+      countdownEl.textContent = `Next angle in ${remaining}s... move naturally.`;
+    }
+  }, 1000);
+}
+
+captureBtn.addEventListener('click', () => {
+  captureBtn.disabled = true;
+  scanBox.classList.add('is-busy');
+  say('Checking image quality...');
+
+  const image = grabFrame();
+
+  fetch("{{ url_for('admin_face_enroll_capture') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image })
+  })
+  .then(r => r.json())
+  .then(data => {
+    scanBox.classList.remove('is-busy');
+    if (data.success && data.done) {
+      say(data.message, 'ok');
+      angleCount.textContent = `Angle ${NUM_ANGLES} of ${NUM_ANGLES}`;
+      paintProgress(NUM_ANGLES);
+      setTimeout(() => { window.location.href = data.redirect; }, 1000);
+    } else if (data.success) {
+      say(data.message, 'ok');
+      angleCount.textContent = `Angle ${data.angle_index} of ${data.total}`;
+      angleLabel.textContent = data.angle_label;
+      paintProgress(data.angle_index - 1);
+      startCountdown(data.wait_seconds);
+    } else if (data.retry) {
+      say(data.message + ' (this angle was not counted - try again)', 'bad');
+      captureBtn.disabled = false;
+    } else {
+      say(data.message || 'Something went wrong. Please try again.', 'bad');
+      captureBtn.disabled = false;
+    }
+  })
+  .catch(() => {
+    scanBox.classList.remove('is-busy');
+    say('Something went wrong. Please try again.', 'bad');
+    captureBtn.disabled = false;
+  });
+});
+</script>
+{% endblock %}

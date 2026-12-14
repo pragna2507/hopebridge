@@ -1,0 +1,81 @@
+{# Shared signed-in layout for donor, NGO and admin. Navigation items and wording are unchanged. #}
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_art.html" import brand_mark %}
+{% block body_class %}app-body theme-{{ session.get('role') }}{% endblock %}
+{% block content %}
+{% set role = session.get('role') %}
+{% if role == 'donor' %}
+  {% set items = [('dashboard','donor_dashboard','Dashboard','layout'),('donate','donor_donate','Donate equipment','heart'),('donations','donor_mydonations','My donations','package'),('notifications','view_notifications','Notifications','bell')] %}
+  {% set role_label = 'Donor' %}
+{% elif role == 'ngo' %}
+  {% set items = [('overview','ngo_dashboard','Overview','layout'),('browse','ngo_browse','Browse equipment','search'),('requests','ngo_myrequests','My requests','send'),('notifications','view_notifications','Notifications','bell')] %}
+  {% set role_label = 'Verified NGO' %}
+{% else %}
+  {% set items = [('operations','admin_dashboard','Operations','shield'),('review','admin_verify','Donation review','clipboard'),('inventory','admin_inventory','Inventory','layers'),('requests','admin_requests','NGO requests','users')] %}
+  {% set role_label = 'System admin' %}
+{% endif %}
+{% set active %}{% block nav_active %}{% endblock %}{% endset %}
+{% set active = active|trim %}
+{% set initial = (session.get('full_name') or '?')[0]|upper %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <a class="sb-brand" href="{{ url_for(items[0][1]) }}" aria-label="HopeBridge home">{{ brand_mark(34) }}<span class="sb-brand-name">HopeBridge</span></a>
+      <button class="sb-collapse" type="button" data-sb-toggle aria-label="Collapse or expand sidebar" title="Collapse sidebar">{{ icon('panel', 18) }}</button>
+    </div>
+    <div class="sb-id">
+      <div class="avatar">{{ initial }}</div>
+      <div class="sb-id-text"><div class="sb-id-name">{{ session['full_name'] }}</div><div class="sb-id-role">{{ role_label }}</div></div>
+    </div>
+    <nav class="sb-nav" aria-label="Primary">
+      {% for key, endpoint, label, ic in items %}
+      <a class="nav-link{% if key == active %} is-active{% endif %}" href="{{ url_for(endpoint) }}" title="{{ label }}"{% if key == active %} aria-current="page"{% endif %}>
+        {{ icon(ic, 18) }}<span class="nav-label">{{ label }}</span>
+        {% if key == 'notifications' and unread_count > 0 %}<span class="nav-badge">{{ unread_count }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <a class="nav-link nav-logout" href="{{ url_for('logout') }}" title="Logout">{{ icon('log-out', 18) }}<span class="nav-label">Logout</span></a>
+  </aside>
+
+  <div class="main">
+    <header class="m-appbar">
+      <a class="sb-brand" href="{{ url_for(items[0][1]) }}">{{ brand_mark(30) }}<span class="sb-brand-name">HopeBridge</span></a>
+      <button class="avatar" type="button" data-sheet-open aria-label="Account menu">{{ initial }}</button>
+    </header>
+
+    <header class="page-head">
+      <div>
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+        <p class="page-sub">{% block page_sub %}{% endblock %}</p>
+      </div>
+      <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+    </header>
+
+    <main class="page">
+      {% block page_hero %}{% endblock %}
+      {% block page_body %}{% endblock %}
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Primary">
+    {% for key, endpoint, label, ic in items %}
+    <a class="tab{% if key == active %} is-active{% endif %}" href="{{ url_for(endpoint) }}">
+      {{ icon(ic, 21) }}<span>{{ label }}</span>
+      {% if key == 'notifications' and unread_count > 0 %}<span class="nav-badge">{{ unread_count }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="m-scrim" data-sheet-close></div>
+  <div class="m-sheet" role="dialog" aria-label="Account">
+    <div class="sheet-grab"></div>
+    <div class="sb-id">
+      <div class="avatar">{{ initial }}</div>
+      <div class="sb-id-text"><div class="sb-id-name">{{ session['full_name'] }}</div><div class="sb-id-role">{{ role_label }}</div></div>
+    </div>
+    <a class="btn btn-secondary btn-block" href="{{ url_for('logout') }}">{{ icon('log-out', 17) }} Logout</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My Donations - HopeBridge{% endblock %}
+{% block nav_active %}donations{% endblock %}
+{% block page_title %}My donations{% endblock %}
+{% block page_sub %}Track each item from submission through allocation{% endblock %}
+{% block page_actions %}<a href="{{ url_for('donor_donate') }}" class="btn btn-primary">{{ icon('plus', 17) }}<span>Donate <span class="btn-text-long">new equipment</span></span></a>{% endblock %}
+
+{% block page_body %}
+{% if donations %}
+{% set ns = namespace(p=0, a=0, r=0, t=0) %}
+{% for d in donations %}
+  {% if d[4] == 'Pending' %}{% set ns.p = ns.p + 1 %}{% elif d[4] == 'Accepted' %}{% set ns.a = ns.a + 1 %}{% elif d[4] == 'Rejected' %}{% set ns.r = ns.r + 1 %}{% else %}{% set ns.t = ns.t + 1 %}{% endif %}
+{% endfor %}
+<div class="tag-row" style="margin-bottom:var(--s-5);">
+  <span class="badge badge-plain" style="background:var(--line-2);color:var(--ink-2)">{{ donations|length }} total</span>
+  {% if ns.p %}<span class="badge badge-pending">{{ ns.p }} Pending</span>{% endif %}
+  {% if ns.a %}<span class="badge badge-accepted">{{ ns.a }} Accepted</span>{% endif %}
+  {% if ns.t %}<span class="badge badge-transferred">{{ ns.t }} Transferred</span>{% endif %}
+  {% if ns.r %}<span class="badge badge-rejected">{{ ns.r }} Rejected</span>{% endif %}
+</div>
+<div class="table-wrap">
+  <table class="dt">
+    <thead><tr><th>Equipment</th><th>Qty</th><th>Progress</th><th>Status</th><th class="t-actions"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for d in donations %}
+      <tr>
+        <td class="t-main"><div class="t-name">{{ d[1] }}</div><div class="t-sub">{{ d[2] }}</div></td>
+        <td data-label="Qty" class="t-num">{{ d[3] }}</td>
+        <td data-label="Progress">
+          <div class="track">
+            <span class="tr-step is-done">Submitted</span>
+            {% if d[4] == 'Pending' %}
+              <span class="tr-step is-now">Review</span><span class="tr-step">Listed</span>
+            {% elif d[4] == 'Accepted' %}
+              <span class="tr-step is-done">Reviewed</span><span class="tr-step is-now">Listed</span>
+            {% elif d[4] == 'Rejected' %}
+              <span class="tr-step is-bad">Rejected</span><span class="tr-step">Listed</span>
+            {% else %}
+              <span class="tr-step is-done">Reviewed</span><span class="tr-step is-done">Allocated</span>
+            {% endif %}
+          </div>
+        </td>
+        <td data-label="Status">
+          {% if d[4] == 'Pending' %}<span class="badge badge-pending">Pending</span>
+          {% elif d[4] == 'Accepted' %}<span class="badge badge-accepted">Accepted</span>
+          {% elif d[4] == 'Rejected' %}<span class="badge badge-rejected">Rejected</span>{% if d[5] %}<span class="t-fb">{{ d[5] }}</span>{% endif %}
+          {% else %}<span class="badge badge-transferred">{{ d[4] }}</span>{% endif %}
+        </td>
+        <td class="t-actions">
+          <a href="{{ url_for('donor_edit_donation', eq_id=d[0]) }}" class="btn btn-icon" title="Edit" aria-label="Edit {{ d[1] }}">{{ icon('pencil', 17) }}</a>
+          <a href="{{ url_for('donor_delete_donation', eq_id=d[0]) }}" class="btn btn-icon is-danger" title="Delete" aria-label="Delete {{ d[1] }}" data-confirm="Delete this donation?">{{ icon('trash', 17) }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No donations yet.</h3>
+  <p>Donate medical equipment you no longer use and follow it here, from review to allocation.</p>
+  <a href="{{ url_for('donor_donate') }}" class="btn btn-primary">{{ icon('plus', 17) }} Donate new equipment</a>
+</div>
+{% endif %}
+{% endblock %}

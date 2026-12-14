@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_art.html" import brand_mark, bridge_art %}
+{% block title %}Welcome to HopeBridge{% endblock %}
+{% block body_class %}lp theme-brand{% endblock %}
+{% block content %}
+<header class="lp-nav">
+  <a class="lp-brand" href="{{ url_for('home') }}">{{ brand_mark(36) }}<span>HopeBridge</span></a>
+  <nav class="lp-links" aria-label="Sections"><a href="#roles">Who it is for</a><a href="#donate">What you can donate</a></nav>
+  <div class="lp-actions">
+    <a href="{{ url_for('login') }}" class="btn btn-ghost-light">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-light">Register</a>
+  </div>
+</header>
+
+<section class="lp-hero">
+  {{ bridge_art('lp-hero-art') }}
+  <div>
+    <div class="lp-eyebrow">Verified medical equipment, redistributed</div>
+    <h1 class="display">HopeBridge</h1>
+    <p class="lp-tag">Connecting Hearts, Bridging Hope.</p>
+    <p class="lead">A verified platform for donating and redistributing used medical equipment to NGOs and needy individuals.</p>
+  </div>
+  <div class="lp-glass">
+    <div class="lp-glass-title">How equipment travels</div>
+    <ol class="lp-journey">
+      <li><span class="lp-j-ic">{{ icon('heart', 22) }}</span><div><b>Donors share</b><span>Upload photos and details of unused equipment.</span></div></li>
+      <li><span class="lp-j-ic">{{ icon('shield', 22) }}</span><div><b>Admins verify</b><span>Condition is checked before anything is listed.</span></div></li>
+      <li><span class="lp-j-ic">{{ icon('truck', 22) }}</span><div><b>NGOs receive</b><span>Request verified equipment for delivery or pickup.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="lp-section" id="roles">
+  <div class="lp-head reveal">
+    <h2 class="h2">One bridge, three roles.</h2>
+    <p class="lead">Equipment moves from the people who no longer need it to the people who do, with an admin check in the middle.</p>
+  </div>
+  <div class="lp-roles reveal">
+    <article class="lp-role is-donor">
+      <span class="lp-role-ic">{{ icon('heart', 240) }}</span>
+      <div class="lp-role-n">01</div>
+      <h3>Donors</h3>
+      <p>Register, upload photos and details of unused medical equipment for admin review.</p>
+      <a href="{{ url_for('register') }}" class="btn btn-light">Register {{ icon('arrow-right', 16) }}</a>
+    </article>
+    <article class="lp-role is-admin">
+      <span class="lp-role-ic">{{ icon('shield', 240) }}</span>
+      <div class="lp-role-n">02</div>
+      <h3>Admins</h3>
+      <p>Verify donation condition, manage inventory, and approve or reject requests.</p>
+    </article>
+    <article class="lp-role is-ngo">
+      <span class="lp-role-ic">{{ icon('users', 240) }}</span>
+      <div class="lp-role-n">03</div>
+      <h3>NGOs &amp; Individuals</h3>
+      <p>Browse verified equipment, filter by category/location, and request delivery or pickup.</p>
+      <a href="{{ url_for('register') }}" class="btn btn-light">Register {{ icon('arrow-right', 16) }}</a>
+    </article>
+  </div>
+</section>
+
+<section class="lp-section" id="donate">
+  <div class="lp-head reveal">
+    <h2 class="h2">What you can donate.</h2>
+    <p class="lead">Every submission is filed under one of these categories and reviewed by an admin before NGOs can see it.</p>
+  </div>
+  <div class="lp-cats reveal">
+    <div class="lp-cat">
+      <span class="lp-cat-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg></span>
+      <b>Vitals Equipment</b>
+    </div>
+    <div class="lp-cat">
+      <span class="lp-cat-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg></span>
+      <b>Mobility Aid</b>
+    </div>
+    <div class="lp-cat">
+      <span class="lp-cat-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg></span>
+      <b>Furniture</b>
+    </div>
+    <div class="lp-cat">
+      <span class="lp-cat-ic">{{ icon('package', 26) }}</span>
+      <b>Other</b>
+    </div>
+  </div>
+</section>
+
+<section class="lp-band reveal">
+  {{ bridge_art() }}
+  <h2 class="h2">Ready to build the bridge?</h2>
+  <p class="lead">Create an account as a donor, or as an NGO or individual in need.</p>
+  <div class="lp-cta">
+    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">Register</a>
+    <a href="{{ url_for('login') }}" class="btn btn-ghost-light btn-lg">Login</a>
+  </div>
+</section>
+
+<footer class="lp-foot"><span>HopeBridge &middot; Connecting Hearts, Bridging Hope.</span></footer>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "auth_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Face Verification - HopeBridge{% endblock %}
+{% block body_class %}theme-admin{% endblock %}
+{% block pitch_title %}A second lock on every admin account.{% endblock %}
+{% block pitch_text %}Your password was accepted. A quick face check confirms it is really you before the operations workspace opens.{% endblock %}
+{% block auth_body %}
+<h1>Face verification required</h1>
+<p class="sub">Welcome back{% if admin_name %}, {{ admin_name }}{% endif %}. Confirm it's you to finish logging in.</p>
+
+<div class="scan" id="scanBox">
+  <video id="video" autoplay playsinline muted width="300" height="225"></video>
+  <canvas id="canvas" width="300" height="225" hidden></canvas>
+  <i class="scan-c tl"></i><i class="scan-c tr"></i><i class="scan-c bl"></i><i class="scan-c br"></i>
+</div>
+
+<div id="statusMsg" class="scan-status" role="status"></div>
+
+<button id="verifyBtn" class="btn btn-primary btn-lg btn-block" type="button" style="margin-top:16px;">{{ icon('scan', 18) }} Verify my face</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const verifyBtn = document.getElementById('verifyBtn');
+const statusEl = document.getElementById('statusMsg');
+const scanBox = document.getElementById('scanBox');
+
+function say(text, tone) {
+  statusEl.textContent = text;
+  statusEl.className = 'scan-status' + (tone ? ' is-' + tone : '');
+}
+
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => { video.srcObject = stream; })
+  .catch(() => { say('Could not access the webcam. Please allow camera permission.', 'bad'); });
+
+verifyBtn.addEventListener('click', () => {
+  verifyBtn.disabled = true;
+  scanBox.classList.add('is-busy');
+  say('Checking...');
+
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const image = canvas.toDataURL('image/jpeg', 0.9);
+
+  fetch("{{ url_for('admin_face_verify') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image })
+  })
+  .then(r => r.json())
+  .then(data => {
+    scanBox.classList.remove('is-busy');
+    if (data.success) {
+      say(data.message, 'ok');
+      setTimeout(() => { window.location.href = data.redirect; }, 500);
+    } else {
+      say(data.attempts_left
+        ? `${data.message} (${data.attempts_left} attempt(s) left)`
+        : data.message, 'bad');
+      verifyBtn.disabled = false;
+      if (data.redirect) {
+        setTimeout(() => { window.location.href = data.redirect; }, 1500);
+      }
+    }
+  })
+  .catch(() => {
+    scanBox.classList.remove('is-busy');
+    say('Something went wrong. Please try again.', 'bad');
+    verifyBtn.disabled = false;
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% from "_art.html" import bridge_art %}
+{% block title %}NGO Dashboard{% endblock %}
+{% block nav_active %}overview{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block page_sub %}{{ session['full_name'] }} resource workspace{% endblock %}
+{% block page_actions %}<a href="{{ url_for('ngo_browse') }}" class="btn btn-primary">{{ icon('search', 17) }}<span>Browse equipment</span></a>{% endblock %}
+
+{% block page_hero %}
+<section class="hero">
+  {{ bridge_art('hero-art') }}
+  <div class="eyebrow">Resource workspace</div>
+  <h2>Good day, {{ session['full_name'] }}.</h2>
+  <p>Review available equipment before another verified organization reserves it.</p>
+  <div class="hero-actions"><a href="{{ url_for('ngo_browse') }}" class="btn btn-light">Browse equipment {{ icon('arrow-right', 16) }}</a></div>
+</section>
+{% endblock %}
+
+{% block page_body %}
+{% set reqs_total = my_pending + my_approved %}
+<div class="story">
+  <section>
+    <div class="section-head"><h2>Available now</h2><a href="{{ url_for('ngo_browse') }}" class="link small">Browse equipment</a></div>
+    <div style="display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;">
+      <div class="num num-xl" data-count="{{ available }}">{{ available }}</div>
+      <div><b style="font-size:16px;">Available equipment</b><p class="muted small">Verified and open to request</p></div>
+    </div>
+    {% if available == 0 %}
+    <p class="muted" style="margin-top:var(--s-4); max-width:46ch;">Nothing is listed at the moment. New equipment appears here as soon as an admin approves a donation.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Your requests</h2><a href="{{ url_for('ngo_myrequests') }}" class="link small">My requests</a></div>
+    {% if reqs_total > 0 %}
+    <div class="segbar tall" role="img" aria-label="Request status split">
+      {% if my_pending > 0 %}<i class="c-pending" style="--n: {{ my_pending }}"></i>{% endif %}
+      {% if my_approved > 0 %}<i class="c-approved" style="--n: {{ my_approved }}"></i>{% endif %}
+    </div>
+    {% else %}
+    <div class="meter"><i style="--w:0%"></i></div>
+    {% endif %}
+    <ul class="legend">
+      <li><span class="dot c-pending"></span>Pending request<span class="lv">{{ my_pending }}</span></li>
+      <li><span class="dot c-approved"></span>Approved<span class="lv">{{ my_approved }}</span></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

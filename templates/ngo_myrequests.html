@@ -1,0 +1,59 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My Requests{% endblock %}
+{% block nav_active %}requests{% endblock %}
+{% block page_title %}My requests{% endblock %}
+{% block page_sub %}Track equipment requests and next actions{% endblock %}
+{% block page_actions %}<a href="{{ url_for('ngo_browse') }}" class="btn btn-primary">{{ icon('search', 17) }}<span>Browse equipment</span></a>{% endblock %}
+
+{% block page_body %}
+{% if reqs %}
+{% set ns = namespace(p=0, a=0, r=0) %}
+{% for r in reqs %}
+  {% if r[2] == 'Pending' %}{% set ns.p = ns.p + 1 %}{% elif r[2] == 'Approved' %}{% set ns.a = ns.a + 1 %}{% else %}{% set ns.r = ns.r + 1 %}{% endif %}
+{% endfor %}
+<div class="tag-row" style="margin-bottom:var(--s-5);">
+  <span class="badge badge-plain" style="background:var(--line-2);color:var(--ink-2)">{{ reqs|length }} total</span>
+  {% if ns.p %}<span class="badge badge-pending">{{ ns.p }} Pending</span>{% endif %}
+  {% if ns.a %}<span class="badge badge-approved">{{ ns.a }} Approved</span>{% endif %}
+  {% if ns.r %}<span class="badge badge-rejected">{{ ns.r }} Rejected</span>{% endif %}
+</div>
+<div class="table-wrap">
+  <table class="dt">
+    <thead><tr><th>Equipment</th><th>Delivery</th><th>Progress</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in reqs %}
+      <tr>
+        <td class="t-main"><div class="t-name">{{ r[0] }}</div></td>
+        <td data-label="Delivery"><span class="t-sub" style="display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);">{{ icon('truck' if r[1] == 'Home Delivery' else 'bag', 16) }}{{ r[1] }}</span></td>
+        <td data-label="Progress">
+          <div class="track">
+            <span class="tr-step is-done">Submitted</span>
+            {% if r[2] == 'Pending' %}
+              <span class="tr-step is-now">In review</span><span class="tr-step">Decision</span>
+            {% elif r[2] == 'Approved' %}
+              <span class="tr-step is-done">In review</span><span class="tr-step is-done">Approved</span>
+            {% else %}
+              <span class="tr-step is-done">In review</span><span class="tr-step is-bad">Rejected</span>
+            {% endif %}
+          </div>
+        </td>
+        <td data-label="Status">
+          {% if r[2] == 'Pending' %}<span class="badge badge-pending">Pending</span>
+          {% elif r[2] == 'Approved' %}<span class="badge badge-approved">Approved</span>
+          {% else %}<span class="badge badge-rejected">Rejected</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No requests yet.</h3>
+  <p>Find equipment you need and request it. Each request is tracked here from submission to decision.</p>
+  <a href="{{ url_for('ngo_browse') }}" class="btn btn-primary">Browse equipment {{ icon('arrow-right', 16) }}</a>
+</div>
+{% endif %}
+{% endblock %}

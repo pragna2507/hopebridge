@@ -1,0 +1,29 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Edit Donation - HopeBridge{% endblock %}
+{% block nav_active %}donations{% endblock %}
+{% block page_title %}Edit Donation{% endblock %}
+{% block page_sub %}Update the details and send it back for review{% endblock %}
+
+{% block page_body %}
+<form method="POST" class="form-page">
+  <section class="form-section">
+    <div><h2 class="fs-title">Donation details</h2><p class="fs-desc">Changes go back to the admin team for another check.</p></div>
+    <div class="fields">
+      <div class="note full" style="grid-column:1/-1;">{{ icon('info', 18) }}<span>Saving will set this donation back to <b>Pending</b> so an admin can review it again.</span></div>
+      <div class="field full"><label for="e_name">Equipment Name</label><input type="text" name="name" id="e_name" value="{{ item[1] }}" required></div>
+      <div class="field">
+        <label for="e_cat">Category</label>
+        <input type="text" name="category" id="e_cat" value="{{ item[2] }}" list="cat-options" required>
+        <datalist id="cat-options"><option value="Vitals Equipment"><option value="Mobility Aid"><option value="Furniture"><option value="Other"></datalist>
+      </div>
+      <div class="field"><label for="e_qty">Quantity</label><input type="number" name="quantity" id="e_qty" value="{{ item[3] }}" min="1" required></div>
+      <div class="field full"><label for="e_desc">Description</label><textarea name="description" id="e_desc" rows="4" required>{{ item[4] }}</textarea></div>
+    </div>
+  </section>
+  <div class="form-bar">
+    <a href="{{ url_for('donor_mydonations') }}" class="btn btn-secondary">Back</a>
+    <button type="submit" class="btn btn-primary">Save &amp; Resubmit</button>
+  </div>
+</form>
+{% endblock %}

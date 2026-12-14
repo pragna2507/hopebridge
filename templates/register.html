@@ -1,0 +1,60 @@
+{% extends "auth_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Register - HopeBridge{% endblock %}
+{% block pitch_title %}Give equipment a second life.{% endblock %}
+{% block pitch_text %}Donors list unused medical equipment, admins verify it, and NGOs and individuals request what they need.{% endblock %}
+{% block panel_class %} wide{% endblock %}
+{% block auth_body %}
+<h1>Create Your HopeBridge Account</h1>
+<p class="sub">Choose how you will use HopeBridge, then add your details.</p>
+<form class="auth-form" method="POST" action="{{ url_for('register') }}">
+  <div class="seg" role="radiogroup" aria-label="Account type">
+    <label><input type="radio" name="role" value="donor" checked><span class="seg-body">Donor<small>I have equipment to give</small></span></label>
+    <label><input type="radio" name="role" value="ngo"><span class="seg-body">NGO / Needy Person<small>I need equipment</small></span></label>
+  </div>
+  <div class="field">
+    <label id="nameLabel" for="full_name">Full Name</label>
+    <input type="text" name="full_name" id="full_name" autocomplete="name" required>
+  </div>
+  <div class="fields">
+    <div class="field">
+      <label for="reg_email">Email Address</label>
+      <input type="email" name="email" id="reg_email" autocomplete="email" placeholder="you@example.com" required>
+    </div>
+    <div class="field">
+      <label for="phone">Phone Number</label>
+      <input type="tel" name="phone" id="phone" autocomplete="tel" required>
+    </div>
+  </div>
+  <div class="field">
+    <label for="regPassword">Password</label>
+    <div class="password-wrap">
+      <input type="password" name="password" id="regPassword" autocomplete="new-password" required>
+      <button type="button" class="toggle-eye" onclick="togglePassword('regPassword', this)" aria-label="Show password" aria-pressed="false">
+        <span class="ic-on">{{ icon('eye', 18) }}</span><span class="ic-off">{{ icon('eye-off', 18) }}</span>
+      </button>
+    </div>
+    <ul class="pw-rules" data-pw-rules="regPassword">
+      <li data-rule="len">Minimum 6 characters</li>
+      <li data-rule="special">A special character (e.g. @ # $ !)</li>
+    </ul>
+  </div>
+  <div class="field">
+    <label for="address">Address</label>
+    <input type="text" name="address" id="address" autocomplete="street-address" required>
+  </div>
+  <button type="submit" class="btn btn-primary btn-lg btn-block">Register</button>
+</form>
+<p class="auth-foot">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const roleRadios = document.querySelectorAll('input[name="role"]');
+  const nameLabel = document.getElementById('nameLabel');
+  roleRadios.forEach(r => r.addEventListener('change', () => {
+    nameLabel.textContent = document.querySelector('input[name="role"]:checked').value === 'ngo'
+      ? 'Organization Name' : 'Full Name';
+  }));
+</script>
+{% endblock %}

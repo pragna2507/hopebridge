@@ -1,0 +1,45 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Manage Inventory{% endblock %}
+{% block nav_active %}inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block page_sub %}Verified items and what NGOs can currently see{% endblock %}
+
+{% block page_body %}
+{% if items %}
+{% set ns = namespace(v=0) %}
+{% for i in items %}{% if i[5] %}{% set ns.v = ns.v + 1 %}{% endif %}{% endfor %}
+<div class="tag-row" style="margin-bottom:var(--s-5);">
+  <span class="badge badge-plain" style="background:var(--line-2);color:var(--ink-2)">{{ items|length }} item{{ '' if items|length == 1 else 's' }}</span>
+  <span class="badge badge-yes">{{ ns.v }} visible</span>
+  {% if items|length - ns.v > 0 %}<span class="badge badge-no">{{ items|length - ns.v }} hidden</span>{% endif %}
+</div>
+<div class="table-wrap">
+  <table class="dt">
+    <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Visible</th><th class="t-actions">Action</th></tr></thead>
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td class="t-main"><div class="t-name">{{ i[1] }}</div></td>
+        <td data-label="Category">{{ i[2] }}</td>
+        <td data-label="Quantity" class="t-num">{{ i[3] }}</td>
+        <td data-label="Visible"><span class="badge {{ 'badge-yes' if i[5] else 'badge-no' }}">{{ "Yes" if i[5] else "No" }}</span></td>
+        <td class="t-actions">
+          <a href="{{ url_for('admin_toggle_visibility', eq_id=i[0]) }}" class="switch {{ 'is-on' if i[5] else '' }}" role="switch" aria-checked="{{ 'true' if i[5] else 'false' }}" title="Toggle Visibility">
+            <span class="switch-track"></span><span>Toggle Visibility</span>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No verified items yet.</h3>
+  <p>Accepted donations are listed here, where you control whether NGOs can see them.</p>
+  <a href="{{ url_for('admin_verify') }}" class="btn btn-primary">Donation review {{ icon('arrow-right', 16) }}</a>
+</div>
+{% endif %}
+{% endblock %}

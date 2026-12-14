@@ -1,0 +1,68 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% from "_art.html" import bridge_art %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block nav_active %}operations{% endblock %}
+{% block page_title %}Operations overview{% endblock %}
+{% block page_sub %}Review, allocate, keep the network moving{% endblock %}
+
+{% block page_hero %}
+{% set queue_total = pending_donations + pending_requests %}
+<section class="hero hero-admin" style="min-height:210px;">
+  {{ bridge_art('hero-art') }}
+  <div class="eyebrow">Operations</div>
+  <h2>{% if queue_total == 0 %}Everything is reviewed.{% else %}{{ queue_total }} item{{ '' if queue_total == 1 else 's' }} waiting on you.{% endif %}</h2>
+  <p>{{ pending_donations }} donation approval{{ '' if pending_donations == 1 else 's' }} and {{ pending_requests }} NGO request{{ '' if pending_requests == 1 else 's' }} are in the queue.</p>
+</section>
+{% endblock %}
+
+{% block page_body %}
+{% set queue_total = pending_donations + pending_requests %}
+<div class="story">
+  <section>
+    <div class="section-head"><h2>Where to go next</h2><span class="meta">Review queue</span></div>
+    {% if queue_total > 0 %}
+    <div class="segbar tall" style="margin-bottom:var(--s-6);" role="img" aria-label="Queue split between donations and requests">
+      {% if pending_donations > 0 %}<i class="c-a" style="--n: {{ pending_donations }}"></i>{% endif %}
+      {% if pending_requests > 0 %}<i class="c-b" style="--n: {{ pending_requests }}"></i>{% endif %}
+    </div>
+    {% endif %}
+    <ul class="queue">
+      <li>
+        <div class="num q-num{% if pending_donations == 0 %} is-zero{% endif %}" data-count="{{ pending_donations }}">{{ pending_donations }}</div>
+        <div><div class="q-title">Donation approvals</div><div class="q-sub">Review pending donations</div></div>
+        <a href="{{ url_for('admin_verify') }}" class="btn {{ 'btn-primary' if pending_donations > 0 else 'btn-outline' }}">Open {{ icon('arrow-right', 16) }}</a>
+      </li>
+      <li>
+        <div class="num q-num{% if pending_requests == 0 %} is-zero{% endif %}" data-count="{{ pending_requests }}">{{ pending_requests }}</div>
+        <div><div class="q-title">NGO requests</div><div class="q-sub">Review pending NGO requests</div></div>
+        <a href="{{ url_for('admin_requests') }}" class="btn {{ 'btn-primary' if pending_requests > 0 else 'btn-outline' }}">Open {{ icon('arrow-right', 16) }}</a>
+      </li>
+      <li>
+        <div class="num q-num{% if total_inventory == 0 %} is-zero{% endif %}" data-count="{{ total_inventory }}">{{ total_inventory }}</div>
+        <div><div class="q-title">Verified items</div><div class="q-sub">Manage inventory visibility</div></div>
+        <a href="{{ url_for('admin_inventory') }}" class="btn btn-outline">Open {{ icon('arrow-right', 16) }}</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="tint">
+    <div class="eyebrow" style="margin-bottom:var(--s-5); color:var(--a-ink);">Donors / NGOs</div>
+    {% set people = total_donors + total_ngo %}
+    <div class="pair">
+      <div><div class="num kv-num" data-count="{{ total_donors }}">{{ total_donors }}</div><div class="kv-label">Donors</div></div>
+      <div><div class="num kv-num" data-count="{{ total_ngo }}">{{ total_ngo }}</div><div class="kv-label">NGOs</div></div>
+    </div>
+    {% if people > 0 %}
+    <div class="segbar" style="margin-top:var(--s-5);" role="img" aria-label="Donors compared with NGOs">
+      {% if total_donors > 0 %}<i class="c-a" style="--n: {{ total_donors }}"></i>{% endif %}
+      {% if total_ngo > 0 %}<i class="c-b" style="--n: {{ total_ngo }}"></i>{% endif %}
+    </div>
+    <ul class="legend">
+      <li><span class="dot c-a"></span>Donors<span class="lv">{{ total_donors }}</span><span class="lp">{{ (total_donors / people * 100)|round|int }}%</span></li>
+      <li><span class="dot c-b"></span>NGOs<span class="lv">{{ total_ngo }}</span><span class="lp">{{ (total_ngo / people * 100)|round|int }}%</span></li>
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

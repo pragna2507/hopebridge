@@ -1,0 +1,23 @@
+{# Split-screen layout for login, register and admin Face ID. #}
+{% extends "base.html" %}
+{% from "_art.html" import brand_mark, bridge_art %}
+{% block body_class %}auth-body theme-brand{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="auth-brand" href="{{ url_for('home') }}">{{ brand_mark(36) }}<span>HopeBridge</span></a>
+    <div class="auth-pitch">
+      <h2>{% block pitch_title %}Connecting Hearts, Bridging Hope.{% endblock %}</h2>
+      <p>{% block pitch_text %}A verified platform for donating and redistributing used medical equipment to NGOs and needy individuals.{% endblock %}</p>
+      <div class="auth-chips-label">Equipment categories</div>
+      <ul class="auth-chips"><li>Vitals Equipment</li><li>Mobility Aid</li><li>Furniture</li><li>Other</li></ul>
+    </div>
+    {{ bridge_art('auth-art') }}
+  </aside>
+  <main class="auth-main">
+    <div class="auth-panel{% block panel_class %}{% endblock %}">
+      {% block auth_body %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

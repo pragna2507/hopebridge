@@ -1,0 +1,158 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Donate Equipment - HopeBridge{% endblock %}
+{% block nav_active %}donate{% endblock %}
+{% block page_title %}Donate medical equipment{% endblock %}
+{% block page_sub %}Tell us what you have, add a photo, and submit for review{% endblock %}
+
+{% block page_body %}
+<form method="POST" enctype="multipart/form-data" class="form-page">
+
+  <section class="form-section">
+    <div>
+      <h2 class="fs-title">About the equipment</h2><p class="fs-desc">What it is and what shape it is in, so reviewers can verify it quickly.</p>
+      <div class="about-panel">
+        <div class="about-art" aria-hidden="true">
+          <svg viewBox="0 0 250 172" fill="none" preserveAspectRatio="xMidYMid slice">
+            <circle cx="190" cy="40" r="90" fill="#fff" opacity=".06"/>
+            <circle cx="190" cy="40" r="60" fill="#fff" opacity=".07"/>
+            <circle cx="40" cy="170" r="70" fill="#fff" opacity=".06"/>
+            <path d="M0 98h70l14-30 22 62 18-46 12 14h114" style="stroke: var(--a-glow)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g stroke="#fff" opacity=".35" stroke-width="2" stroke-linecap="round"><path d="M214 118v14M207 125h14"/><path d="M30 60v10M25 65h10"/></g>
+          </svg>
+          <span class="about-chip c1">{{ icon('heart', 18) }}</span>
+          <span class="about-chip c2">{{ icon('shield', 18) }}</span>
+          <span class="about-chip c3">{{ icon('package', 18) }}</span>
+        </div>
+        <div class="about-checks">
+          <div class="about-checks-head"><b>Details for reviewers</b><span id="aboutProgress">0 of 5</span></div>
+          <div class="meter"><i id="aboutMeter" style="--w:0%"></i></div>
+          <ul>
+            <li data-about="eq_name">Equipment name</li>
+            <li data-about="eq_category">Category</li>
+            <li data-about="eq_condition">Condition</li>
+            <li data-about="eq_qty">Quantity</li>
+            <li data-about="eq_desc">Description</li>
+          </ul>
+        </div>
+        <a href="#photoSection" class="about-tip">{{ icon('upload', 18) }}<span>A clear photo helps the admin verify your donation. Add one below.</span></a>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field full"><label for="eq_name">Equipment name</label><input type="text" name="name" id="eq_name" required></div>
+      <div class="field">
+        <label for="eq_category">Category</label>
+        <select name="category" id="eq_category" required>
+          <option value="">Select category...</option>
+          <option>Vitals Equipment</option>
+          <option>Mobility Aid</option>
+          <option>Furniture</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="eq_condition">Condition</label>
+        <select name="condition" id="eq_condition" required>
+          <option value="">Select...</option>
+          <option>Good</option>
+          <option>Damaged</option>
+        </select>
+      </div>
+      <div class="field"><label for="eq_qty">Quantity</label><input type="number" name="quantity" id="eq_qty" min="1" required></div>
+      <div class="field full"><label for="eq_desc">Description</label><textarea name="description" id="eq_desc" rows="3" required></textarea></div>
+    </div>
+  </section>
+
+  <section class="form-section" id="photoSection">
+    <div>
+      <h2 class="fs-title">Photo</h2><p class="fs-desc">A clear photo helps NGOs decide with confidence. JPG or PNG.</p>
+      <div class="photo-preview" id="photoPreview">
+        <img id="photoPreviewImg" alt="Selected equipment photo" hidden>
+        <div class="photo-empty">{{ icon('package', 28) }}<span>Your photo will appear here</span></div>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field full">
+        <label class="field-label" for="eq_image">Upload image</label>
+        <label class="drop" for="eq_image">
+          <img class="drop-preview" alt="">
+          <input type="file" name="image" id="eq_image" accept=".jpg,.jpeg,.png" required>
+          <span class="drop-copy">{{ icon('upload', 22) }}<span><span class="drop-title">Choose a photo or drop it here</span><span class="drop-hint small" style="display:block;">.jpg, .jpeg or .png</span></span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div>
+      <h2 class="fs-title">Pickup</h2><p class="fs-desc">Where the equipment can be collected from.</p>
+      <div class="side-note">{{ icon('pin', 18) }}<p>Admins see this address when they review your donation, so add anything that helps with collection.</p></div>
+    </div>
+    <div class="fields">
+      <div class="field full">
+        <div class="addr-panel">
+          <div class="addr-head">
+            <span class="addr-pin">{{ icon('pin', 20) }}</span>
+            <div>
+              <label class="addr-title" for="pickupAddress">Pickup address</label>
+              <span class="addr-hint">Type your address, or use the button below</span>
+            </div>
+          </div>
+          <textarea id="pickupAddress" name="pickup_address" rows="3" required placeholder="Type your address, or use the button below"></textarea>
+          <div class="addr-foot">
+            <button type="button" id="useLocationBtn" class="btn btn-outline btn-sm">{{ icon('pin', 15) }} Use my current location</button>
+            <div id="locationStatus" class="loc-status" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-bar">
+    <a href="{{ url_for('donor_mydonations') }}" class="btn btn-secondary">My donations</a>
+    <button type="submit" class="btn btn-primary">Submit donation</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  setupGeolocation('useLocationBtn', 'pickupAddress', 'locationStatus');
+
+  const aboutIds = ['eq_name', 'eq_category', 'eq_condition', 'eq_qty', 'eq_desc'];
+  function updateAbout() {
+    let done = 0;
+    aboutIds.forEach(id => {
+      const el = document.getElementById(id);
+      const li = document.querySelector('[data-about="' + id + '"]');
+      const ok = el.value.trim() !== '';
+      if (li) li.classList.toggle('is-done', ok);
+      if (ok) done++;
+    });
+    document.getElementById('aboutProgress').textContent = done + ' of ' + aboutIds.length;
+    document.getElementById('aboutMeter').style.setProperty('--w', (done / aboutIds.length * 100) + '%');
+  }
+  aboutIds.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', updateAbout);
+    el.addEventListener('change', updateAbout);
+  });
+  updateAbout();
+
+  const picker = document.getElementById('eq_image');
+  const previewBox = document.getElementById('photoPreview');
+  const previewImg = document.getElementById('photoPreviewImg');
+  picker.addEventListener('change', () => {
+    const file = picker.files && picker.files[0];
+    if (file && file.type.startsWith('image/')) {
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.hidden = false;
+      previewBox.classList.add('has-photo');
+    } else {
+      previewImg.hidden = true;
+      previewImg.removeAttribute('src');
+      previewBox.classList.remove('has-photo');
+    }
+  });
+</script>
+{% endblock %}

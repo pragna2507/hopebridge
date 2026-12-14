@@ -1,0 +1,78 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Equipment Details{% endblock %}
+{% block nav_active %}browse{% endblock %}
+{% block page_title %}{{ item[1] }}{% endblock %}
+{% block page_sub %}{{ item[2] }} &middot; {{ item[3] }}{% endblock %}
+{% block page_actions %}<a href="{{ url_for('ngo_browse') }}" class="btn btn-secondary">{{ icon('arrow-left', 16) }}<span>Browse equipment</span></a>{% endblock %}
+
+{% block page_body %}
+<div class="detail">
+  <figure class="detail-media"><img src="{{ url_for('static', filename='uploads/' + item[6]) }}" alt="{{ item[1] }}"></figure>
+
+  <div>
+    <div class="section-head" style="margin-bottom:var(--s-4);"><h2>Details</h2><span class="badge {{ 'badge-good' if item[3] == 'Good' else ('badge-damaged' if item[3] == 'Damaged' else 'badge-no') }}">{{ item[3] }}</span></div>
+    <dl class="dl" style="margin-top:0;">
+      <dt>Description</dt><dd>{{ item[4] }}</dd>
+      <dt>Quantity</dt><dd>{{ item[5] }}</dd>
+      <dt>Category</dt><dd>{{ item[2] }}</dd>
+    </dl>
+
+    <form method="POST" id="requestForm" style="margin-top:var(--s-8);">
+      <div class="section-head"><h2>Request this equipment</h2></div>
+      <div class="field">
+        <span class="field-label">Delivery option</span>
+        <div class="opts" role="radiogroup" aria-label="Delivery option">
+          <label>
+            <input type="radio" name="option_type" value="Home Delivery" id="optHome" required>
+            <span class="opt-body">{{ icon('truck', 20) }}<span><b>Home delivery</b><span>We bring it to your address</span></span></span>
+          </label>
+          <label>
+            <input type="radio" name="option_type" value="Self Pickup" id="optPickup" required>
+            <span class="opt-body">{{ icon('bag', 20) }}<span><b>Self pickup</b><span>You collect it yourself</span></span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="addr-reveal" id="addressBlock">
+        <div>
+          <div class="addr-panel" style="margin-top:var(--s-4);">
+            <div class="addr-head">
+              <span class="addr-pin">{{ icon('pin', 20) }}</span>
+              <div>
+                <label class="addr-title" for="deliveryAddress">Delivery address</label>
+                <span class="addr-hint">Type your address, or use the button below</span>
+              </div>
+            </div>
+            <textarea id="deliveryAddress" name="delivery_address" rows="3" placeholder="Type your address, or use the button below"></textarea>
+            <div class="addr-foot">
+              <button type="button" id="useLocationBtn" class="btn btn-outline btn-sm">{{ icon('pin', 15) }} Use my current location</button>
+              <div id="locationStatus" class="loc-status" role="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-bar" style="border-top:0; justify-content:flex-start;">
+        <button type="submit" class="btn btn-primary btn-lg">Request this equipment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  setupGeolocation('useLocationBtn', 'deliveryAddress', 'locationStatus');
+
+  const addressBlock = document.getElementById('addressBlock');
+  const optHome = document.getElementById('optHome');
+  const optPickup = document.getElementById('optPickup');
+
+  function toggleAddress() {
+    addressBlock.classList.toggle('is-open', optHome.checked);
+  }
+  optHome.addEventListener('change', toggleAddress);
+  optPickup.addEventListener('change', toggleAddress);
+</script>
+{% endblock %}

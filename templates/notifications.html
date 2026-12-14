@@ -1,0 +1,41 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Notifications - HopeBridge{% endblock %}
+{% block nav_active %}notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_sub %}Updates on your donations and requests{% endblock %}
+{% block page_actions %}<a href="{{ url_for(dashboard_route) }}" class="btn btn-secondary">{{ icon('arrow-left', 16) }}<span>Back to dashboard</span></a>{% endblock %}
+
+{% block page_body %}
+<div style="max-width:760px;">
+{% if notifs %}
+  {% set ns = namespace(day=none) %}
+  <div class="feed-wrap">
+  {% for n in notifs %}
+    {% set day = n[3].strftime('%d %B %Y') if n[3].strftime is defined else '' %}
+    {% if day != ns.day %}
+      {% if not loop.first %}</ul>{% endif %}
+      {% set ns.day = day %}
+      {% if day %}<h2 class="feed-day">{{ day }}</h2>{% endif %}
+      <ul class="feed">
+    {% endif %}
+    <li class="{{ 'is-new' if not n[2] else '' }}">
+      <span></span>
+      <span class="f-msg">{{ n[1] }}</span>
+      <span class="f-time">{{ n[3].strftime('%H:%M') if n[3].strftime is defined else n[3] }}</span>
+    </li>
+    {% if loop.last %}</ul>{% endif %}
+  {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="num">0</div>
+    <h3>No notifications yet.</h3>
+    <p>You'll be told here when a donation is reviewed or a request is decided.</p>
+  </div>
+{% endif %}
+  <div style="margin-top:var(--s-6);">
+    <a href="{{ url_for(dashboard_route) }}" class="btn btn-outline">{{ icon('arrow-left', 16) }} Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

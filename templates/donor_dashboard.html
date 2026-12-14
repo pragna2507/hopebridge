@@ -1,0 +1,63 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% from "_art.html" import bridge_art %}
+{% block title %}Donor Dashboard - HopeBridge{% endblock %}
+{% block nav_active %}dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Your donation activity{% endblock %}
+{% block page_actions %}<a href="{{ url_for('donor_donate') }}" class="btn btn-primary">{{ icon('plus', 17) }}<span>Donate <span class="btn-text-long">new equipment</span></span></a>{% endblock %}
+
+{% block page_hero %}
+<section class="hero hero-donor">
+  {{ bridge_art('hero-art') }}
+  <div class="eyebrow">Your impact</div>
+  <h2>Welcome back, {{ session['full_name'] }}.</h2>
+  <p>Your donated equipment is helping equip NGOs and individuals who need it.</p>
+</section>
+{% endblock %}
+
+{% block page_body %}
+{% set closed = total - pending - accepted %}
+{% if closed < 0 %}{% set closed = 0 %}{% endif %}
+<div class="story">
+  <section>
+    <div class="section-head"><h2>Where your donations stand</h2><span class="meta">{{ total }} submitted</span></div>
+    {% if total > 0 %}
+    <div class="impact">
+      <div class="ring" style="--p: {{ (accepted / total * 100)|round(1) }}">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52" pathLength="100"/>{% if accepted > 0 %}<circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100"/>{% endif %}</svg>
+        <div class="ring-center"><div class="num" data-count="{{ total }}">{{ total }}</div><span>Total donations</span></div>
+      </div>
+      <div>
+        <div class="segbar tall" role="img" aria-label="Donation status breakdown">
+          {% if pending > 0 %}<i class="c-pending" style="--n: {{ pending }}"></i>{% endif %}
+          {% if accepted > 0 %}<i class="c-accepted" style="--n: {{ accepted }}"></i>{% endif %}
+          {% if closed > 0 %}<i class="c-closed" style="--n: {{ closed }}"></i>{% endif %}
+        </div>
+        <ul class="legend">
+          <li><span class="dot c-pending"></span>Pending review<span class="lv">{{ pending }}</span><span class="lp">{{ (pending / total * 100)|round|int }}%</span></li>
+          <li><span class="dot c-accepted"></span>Accepted<span class="lv">{{ accepted }}</span><span class="lp">{{ (accepted / total * 100)|round|int }}%</span></li>
+          {% if closed > 0 %}<li><span class="dot c-closed"></span>Rejected or transferred<span class="lv">{{ closed }}</span><span class="lp">{{ (closed / total * 100)|round|int }}%</span></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="num">0</div>
+      <h3>No donations yet</h3>
+      <p>Your first donation will appear here with a live status breakdown.</p>
+      <a href="{{ url_for('donor_donate') }}" class="btn btn-primary">{{ icon('plus', 17) }} Donate new equipment</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="tint">
+    <div class="eyebrow" style="margin-bottom:var(--s-5); color:var(--a-ink);">What happens next</div>
+    <ol class="timeline">
+      <li><b>Admin reviews your submission</b></li>
+      <li><b>Accepted items are listed for verified NGOs</b></li>
+      <li><b>You will be notified once it is requested</b></li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

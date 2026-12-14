@@ -1,0 +1,38 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Manage Requests{% endblock %}
+{% block nav_active %}requests{% endblock %}
+{% block page_title %}Pending Requests{% endblock %}
+{% block page_sub %}{{ reqs|length }} NGO request{{ '' if reqs|length == 1 else 's' }} waiting for a decision{% endblock %}
+
+{% block page_body %}
+{% if reqs %}
+<ul class="review req stagger">
+  {% for r in reqs %}
+  <li>
+    <div class="req-icon">{{ icon('truck' if r[3] == 'Home Delivery' else 'bag', 22) }}</div>
+    <div>
+      <h2 class="review-title">{{ r[1] }}</h2>
+      <p class="review-by">requested by {{ r[4] }}</p>
+      <dl class="dl">
+        <dt>Delivery Option</dt><dd><span class="badge badge-transferred badge-plain">{{ r[3] }}</span></dd>
+        {% if r[3] == 'Home Delivery' and r[6] %}<dt>Deliver to</dt><dd>{{ r[6] }}</dd>{% endif %}
+        <dt>Address</dt><dd>{{ r[5] }}</dd>
+      </dl>
+    </div>
+    <div class="review-actions">
+      <a href="{{ url_for('admin_approve_request', req_id=r[0], eq_id=r[2]) }}" class="btn btn-primary">{{ icon('check', 17) }} Approve</a>
+      <a href="{{ url_for('admin_reject_request', req_id=r[0], eq_id=r[2]) }}" class="btn btn-danger-quiet">{{ icon('x', 17) }} Reject</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No pending requests right now.</h3>
+  <p>When an NGO requests verified equipment, it will show up here.</p>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">{{ icon('arrow-left', 16) }} Operations</a>
+</div>
+{% endif %}
+{% endblock %}

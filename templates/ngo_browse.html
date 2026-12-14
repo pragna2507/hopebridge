@@ -1,0 +1,43 @@
+{% extends "app_shell.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Browse Equipment{% endblock %}
+{% block nav_active %}browse{% endblock %}
+{% block page_title %}Browse equipment{% endblock %}
+{% block page_sub %}Verified equipment available to {{ session['full_name'] }}{% endblock %}
+
+{% block page_body %}
+<div class="toolbar">
+  <form method="GET" action="{{ url_for('ngo_browse') }}" class="searchbar" role="search">
+    {{ icon('search', 18) }}
+    <input type="text" name="q" placeholder="Search by name or category..." value="{{ search_query }}" aria-label="Search equipment">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+  <div class="result-meta">
+    <b>{{ items|length }}</b> item{{ '' if items|length == 1 else 's' }}{% if search_query %} for &ldquo;{{ search_query }}&rdquo; &middot; <a class="link" href="{{ url_for('ngo_browse') }}">Clear</a>{% endif %}
+  </div>
+</div>
+
+<div class="catalog stagger">
+  {% for i in items %}
+  <a class="tile" href="{{ url_for('ngo_equipment_detail', eq_id=i[0]) }}">
+    <div class="tile-img">
+      <img src="{{ url_for('static', filename='uploads/' + i[4]) }}" alt="{{ i[1] }}" loading="lazy">
+      {% if i[3] %}<span class="badge {{ 'badge-good' if i[3] == 'Good' else ('badge-damaged' if i[3] == 'Damaged' else 'badge-no') }}">{{ i[3] }}</span>{% endif %}
+    </div>
+    <div class="tile-body">
+      <div class="tile-name">{{ i[1] }}</div>
+      <div class="tile-meta">{{ i[2] }} &middot; {{ i[3] }}</div>
+      <span class="tile-cta">View details {{ icon('arrow-right', 15) }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% if not items %}
+<div class="empty">
+  <div class="num">0</div>
+  <h3>No equipment available right now.</h3>
+  <p>{% if search_query %}Try a different name or category, or clear the search.{% else %}Check back soon &mdash; new items appear after admin review.{% endif %}</p>
+  {% if search_query %}<a class="btn btn-secondary" href="{{ url_for('ngo_browse') }}">Clear search</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
