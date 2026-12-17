@@ -19,7 +19,7 @@ Medical equipment donation platform connecting donors, NGOs, and patients, with 
 
 1. Clone the repository:
 
-   git clone https://github.com/jonsi25/hopebridge.git
+   git clone https://github.com/praagna2507/hopebridge.git
    cd hopebridge
 
 2. Create and activate a virtual environment:
